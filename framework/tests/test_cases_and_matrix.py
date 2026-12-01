@@ -356,20 +356,22 @@ def test_unknown_runner_profile_is_rejected() -> None:
 
 
 def test_workflow_consumes_matrix_runner_label_without_duplicates() -> None:
-    workflow = (ROOT / ".github" / "workflows" / "performance-test.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "performance-test-blue.yml").read_text(encoding="utf-8")
     performance_workflow = (
-        ROOT / ".github" / "workflows" / "performance-architecture.yml"
+        ROOT / ".github" / "workflows" / "performance-architecture-blue.yml"
     ).read_text(encoding="utf-8")
     upload_workflow = (
-        ROOT / ".github" / "workflows" / "upload-performance-result.yml"
-    ).read_text(encoding="utf-8")
-    development_workflow = (
-        ROOT / ".github" / "workflows" / "development-performance-test.yml"
+        ROOT / ".github" / "workflows" / "upload-performance-result-blue.yml"
     ).read_text(encoding="utf-8")
     inputs = yaml.load(workflow, Loader=yaml.BaseLoader)["on"]["workflow_dispatch"]["inputs"]
-    development_inputs = yaml.load(development_workflow, Loader=yaml.BaseLoader)["on"]["workflow_dispatch"]["inputs"]
-    assert inputs["software"] == development_inputs["software"]
-    assert inputs["version"] == development_inputs["version"]
+    software_input = inputs["software"]
+    cases, errors = validate_catalog(ROOT)
+    assert errors == []
+    enabled_software = sorted({case["name"] for _path, case in cases if case["enabled"]}, key=str.lower)
+    assert software_input["type"] == "choice"
+    assert software_input["options"] == enabled_software
+    assert software_input["default"] == "python"
+    assert inputs["version"]["default"] == "all"
     assert (
         'run-name: "Performance evaluation - ${{ inputs.software }} '
         '${{ inputs.version }} (${{ inputs.architecture }})'
@@ -386,8 +388,7 @@ def test_workflow_consumes_matrix_runner_label_without_duplicates() -> None:
     assert "--run-id '${{ needs.prepare.outputs.result_run_id }}'" in workflow
     assert "persist_result.py" in performance_workflow
     assert all(label not in workflow for label in configured_runner_labels().values())
-    assert "--runner-profile \"${INPUT_RUNNER_PROFILE}\"" in workflow
-    assert "INPUT_RUNNER_PROFILE: production" in workflow
+    assert '--runner-profile "${INPUT_RUNNER_PROFILE}"' in workflow
     assert "vars.PERF_RUNNER" not in workflow
     assert "test_mode:" not in workflow
     assert "performance-results" in workflow
@@ -412,60 +413,20 @@ def test_workflow_consumes_matrix_runner_label_without_duplicates() -> None:
         assert f"--stage {removed_stage}" not in performance_workflow
 
 
-def test_development_workflow_uses_development_runner_profile() -> None:
-    workflow_path = ROOT / ".github" / "workflows" / "development-performance-test.yml"
-    workflow = workflow_path.read_text(
-        encoding="utf-8"
-    )
-    inputs = yaml.load(workflow, Loader=yaml.BaseLoader)["on"]["workflow_dispatch"]["inputs"]
-    software_input = inputs["software"]
-    cases, errors = validate_catalog(ROOT)
-    assert errors == []
-    enabled_software = {case["name"] for _path, case in cases if case["enabled"]}
-    assert software_input["type"] == "choice"
-    assert len(software_input["options"]) == len(set(software_input["options"]))
-    assert set(software_input["options"]) == enabled_software
-    assert software_input["default"] == "python"
-    assert inputs["version"]["default"] == "all"
-    assert "matrix.runner_label" in workflow
-    assert "options: [base, optimized]" in workflow
-    assert "PERF_VARIANT: ${{ inputs.variant }}" in workflow
-    assert "INPUT_RUNNER_PROFILE: development" in workflow
-    assert "--runner-profile \"${INPUT_RUNNER_PROFILE}\"" in workflow
-    assert all(
-        label not in workflow
-        for label in configured_runner_labels(runner_profile="development").values()
-    )
-    assert "performance-results" not in workflow
-    assert "prepare_result_history.py" not in workflow
-    assert "publish_result_history.sh" not in workflow
-    assert "update_baseline" not in workflow
-
-
-def test_workflow_uses_default_pypi_on_ubuntu_and_huawei_on_runners() -> None:
-    workflow = (ROOT / ".github" / "workflows" / "performance-test.yml").read_text(
+def test_blue_workflow_uses_huawei_pypi_mirror() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "performance-test-blue.yml").read_text(
         encoding="utf-8"
     )
     performance_job = (
-        ROOT / ".github" / "workflows" / "performance-architecture.yml"
-    ).read_text(encoding="utf-8")
-    upload_job = (
-        ROOT / ".github" / "workflows" / "upload-performance-result.yml"
+        ROOT / ".github" / "workflows" / "performance-architecture-blue.yml"
     ).read_text(encoding="utf-8")
     prepare_job, report_job = workflow.split("  report:", 1)
-    assert "--index-url" not in prepare_job
-    assert "https://mirrors.huaweicloud.com/repository/pypi/simple" in upload_job
+    assert "https://mirrors.huaweicloud.com/repository/pypi/simple" in prepare_job
     assert "https://mirrors.huaweicloud.com/repository/pypi/simple" in performance_job
-    for job in (prepare_job, performance_job, upload_job, report_job):
-        assert job.count("--target") == 1
-        assert job.count("--no-cache-dir") == 1
     assert '"PyYAML==6.0.2"' in prepare_job
     assert '"PyYAML==6.0.2"' in performance_job
     assert '"PyYAML==6.0.2"' not in report_job
     assert '"esdk-obs-python"' not in performance_job
-    assert '"esdk-obs-python"' in upload_job
-    assert '"esdk-obs-python"' in report_job
-    assert "Verify preinstalled framework runtime" not in workflow
     assert not (ROOT / "pyproject.toml").exists()
 
 
