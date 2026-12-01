@@ -1,12 +1,50 @@
 categories:
-  Acceleration: []
-  AI: []
-  Bigdata: []
-  Database: []
-  HPC: []
-  Media: []
-  Middleware: []
-  Others: []
+  Acceleration:
+    - eigen
+    - ultrascan
+  AI:
+    - faiss
+    - hnswlib
+    - lance
+    - numpy
+    - openviking
+    - scann
+  Bigdata:
+    - daft
+    - flink
+    - kafka
+    - ray
+  Database:
+    - mysql
+    - oceanbase
+    - redis
+    - rocksdb
+  HPC:
+    - folly
+    - jemalloc
+    - lz4
+    - protobuf
+    - snappy
+    - sonic-cpp
+    - sonic-go
+    - zstd
+  Media:
+    - ffmpeg
+    - libavif
+    - libwebp
+    - opencv
+    - x265
+  Middleware:
+    - brpc
+    - envoy
+  Others:
+    - unixbench
   Storage: []
-  Toolchain: []
+  Toolchain:
+    - bishengjdk
+    - gcc
+    - glibc
+    - gocrc
+    - golang
+    - python
   Virtualization: []

@@ -1,0 +1,49 @@
+name: redis
+category: Database
+enabled: true
+versions:
+  - "7.0.15"
+test_tools:
+  redis-benchmark:
+    version: "与被测软件版本一致"
+execution:
+  type: shell-functions
+  stages:
+    build:
+      script: scripts/builders/dispatch.sh
+      function: build_redis
+    start:
+      script: scripts/stages/start.sh
+      function: start_redis_service
+    test:
+      script: scripts/stages/test.sh
+      function: run_redis_benchmarks
+    stop:
+      script: scripts/stages/stop.sh
+      function: stop_redis_service
+  timeout_minutes: 600
+outputs:
+  build_variant:
+    path: build_variant.json
+    stage: build
+    format: json
+    required: true
+  redis_benchmark_raw_output:
+    path: redis_benchmark_raw.log
+    stage: test
+    format: text
+    required: true
+  benchmark_result:
+    path: benchmark_redis.json
+    stage: test
+    format: json
+    required: true
+metrics:
+  source: benchmark_result
+  collection:
+    path: results
+    name_path: source_name
+    value_path: value
+    unit_path: unit
+    direction_path: direction
+    group_path: group
