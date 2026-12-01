@@ -31,6 +31,7 @@ core_software:
   - bishengjdk
   - brpc
   - daft
+  - eigen
   - envoy
   - faiss
   - flink
@@ -54,12 +55,10 @@ core_software:
   - ray
   - redis
   - rocksdb
-  - rust
   - scann
   - snappy
   - sonic-cpp
   - sonic-go
-  - tensorflow
   - ultrascan
   - unixbench
   - zstd

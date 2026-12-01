@@ -7,10 +7,47 @@ on:
       software:
         description: "Software to evaluate"
         required: true
-        default: all
+        default: python
         type: choice
         options:
-          - all
+          - bishengjdk
+          - brpc
+          - daft
+          - eigen
+          - envoy
+          - faiss
+          - ffmpeg
+          - flink
+          - folly
+          - gcc
+          - glibc
+          - gocrc
+          - golang
+          - hnswlib
+          - jemalloc
+          - kafka
+          - lance
+          - libavif
+          - libwebp
+          - lz4
+          - mysql
+          - numpy
+          - oceanbase
+          - opencv
+          - openviking
+          - protobuf
+          - python
+          - ray
+          - redis
+          - rocksdb
+          - scann
+          - snappy
+          - sonic-cpp
+          - sonic-go
+          - ultrascan
+          - unixbench
+          - x265
+          - zstd
       version:
         description: "Version, comma-separated versions, or all declared versions of the selected software"
         required: true
